@@ -4,13 +4,12 @@
 # If you need more help, visit the Dockerfile reference guide at
 # https://docs.docker.com/engine/reference/builder/
 
-ARG NODE_VERSION=19.5.0
+ARG NODE_VERSION=22-alpine
 
-FROM node:${NODE_VERSION}-alpine
+FROM node:${NODE_VERSION}
 
-# Use production node environment by default.
-ENV NODE_ENV production
-
+# Use development node environment for dev mode.
+ENV NODE_ENV=development
 
 WORKDIR /usr/src/app
 
@@ -23,19 +22,14 @@ RUN --mount=type=bind,source=package.json,target=package.json \
     --mount=type=cache,target=/root/.npm \
     npm ci --include=dev
 
-# install nodemon for hot-reloading
-RUN npm install -g nodemon
-
 # Copy the rest of the source files into the image.
-COPY . .
-
+COPY --chown=node:node . .
 
 # Run the application as a non-root user.
-RUN  chown -R node /usr/src/app
 USER node
 
 # Expose the port that the application listens on.
 EXPOSE 3000
 
 # Run the application in dev mode to use with Compose watch feature
-CMD npm run dev
+CMD ["npm", "run", "dev"]
